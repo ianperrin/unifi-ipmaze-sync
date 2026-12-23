@@ -1,0 +1,26 @@
+{
+  "_comment": "Every key is optional; these are examples, not the defaults (see README). Keys starting with _ are ignored.",
+  "site_name": "Home",
+  "external_source": "unifi-sync",
+  "dhcp_client_days": 7,
+  "include_reservations": true,
+  "include_appliances": true,
+  "skip_networks": ["Guest"],
+  "skip_mac_prefixes": ["bc:24:11:"],
+  "role_by_name": {
+    "^(nas|truenas|unraid)": "storage",
+    "(printer|^hp|^brother|^epson)": "printer",
+    "(chromecast|shield|roku|appletv|sonos|denon)": "media",
+    "(cam|doorbell|nvr)": "surveillance",
+    "(shelly|tasmota|esp|hue|lutron|zigbee)": "smart_home",
+    "(iphone|ipad|pixel|galaxy|android)": "mobile",
+    "(ups|pdu)": "power"
+  },
+  "static_hosts": {
+    "192.168.1.10": {"hostname": "nas", "role": "storage", "description": "IP set on the NAS itself"},
+    "192.168.1.20": {"hostname": "printer", "role": "printer"}
+  },
+  "router_ip": null,
+  "wan": {"kind": "fiber", "download_mbps": 1000, "upload_mbps": 1000},
+  "max_delete_fraction": 0.3
+}

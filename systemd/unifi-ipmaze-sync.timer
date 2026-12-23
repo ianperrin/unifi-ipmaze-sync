@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily UniFi -> IPMaze sync
+
+[Timer]
+OnCalendar=*-*-* 06:20
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

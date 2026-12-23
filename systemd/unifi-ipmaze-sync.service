@@ -1,0 +1,22 @@
+[Unit]
+Description=Sync UniFi into IPMaze
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+# keeps the UniFi session between runs (UniFi OS rate-limits logins)
+CacheDirectory=unifi-ipmaze-sync
+CacheDirectoryMode=0700
+# UNIFI_URL, UNIFI_USERNAME, IPMAZE_URL and optional UNIFI_INSECURE=1 / IPMAZE_CA=...
+EnvironmentFile=/etc/unifi-ipmaze-sync/env
+# Secrets as systemd credentials: root-only files on disk, readable only by this service
+LoadCredential=unifi_password:/etc/unifi-ipmaze-sync/unifi_password
+LoadCredential=ipmaze_token:/etc/unifi-ipmaze-sync/ipmaze_token
+Environment=UNIFI_PASSWORD_FILE=%d/unifi_password IPMAZE_TOKEN_FILE=%d/ipmaze_token
+ExecStart=/usr/bin/python3 /opt/unifi-ipmaze-sync/unifi_ipmaze_sync.py --config /etc/unifi-ipmaze-sync/config.json
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
