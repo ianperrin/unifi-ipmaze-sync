@@ -4,3 +4,5 @@ config.json
 .env
 *.token
 .ruff_cache/
+.config/
+unifi-ipmaze-sync.sh
