@@ -15,6 +15,9 @@ It is a single Python file using only the standard library (Python 3.9+). It onl
 | Wired and WiFi clients seen in the last `dhcp_client_days` | Hosts with labels `wired` / `wifi`, plus `dhcp-client` or `static` (and `private-mac` for randomized MACs) |
 | Gateways, switches, access points | Appliances with their ports: label, link speed, media (RJ45 / SFP / SFP+), PoE, and the uplink / WAN role |
 | Device uplinks | Port-to-port cables between the appliances |
+| Wi-Fi networks (SSIDs) | Wi-Fi records: SSID, bands, networks, and the security type in the description. See [Wi-Fi](#wi-fi) |
+| What each access point broadcasts | The Wi-Fis on each synced AP |
+| Connected wireless clients | Their interface on that Wi-Fi, through the AP they are on |
 | Which client MAC sits on which switch port | A cable from that port to the host's interface |
 | `static_hosts` in the config | Hosts with label `static`, for devices whose IP is set on the device itself |
 
@@ -49,6 +52,14 @@ Rows **without** that `external_source` were made by a person. The sync never ch
 - A cable you drew by hand from a synced port to your own host stays.
 
 **Safety guard:** if a run would delete more than `max_delete_fraction` (default 30%) of the rows the tool owns, it stops without writing anything. This covers cases like the wrong UniFi site or a half-broken controller answer. Use `--force` when the deletions are what you want.
+
+## Wi-Fi
+
+- **Passwords are never copied.** UniFi includes them in its answer and the sync discards them. IPMaze only accepts a WPA / WEP security type together with a password, so that type is written in the description and the security field is left empty. Enterprise (802.1X) types need no password and are set. You can add a password and security type in IPMaze; later runs keep them.
+- **Ownership.** IPMaze's Wi-Fi records have no `external_source`, so the sync ends the description with `[unifi-sync:<id>]`. Remove that tag and the record is yours. A Wi-Fi you made yourself with the same SSID is left alone, and nothing is linked to it.
+- **Disabled SSIDs** are kept, marked `disabled`, so a password you added isn't lost. Deleting an SSID in UniFi deletes its record.
+- **Clients** are linked while connected. An offline client keeps its last Wi-Fi and AP. A client that roams moves to the new AP on the next run.
+- **Not linked:** virtual hosts, clients on a VLAN their SSID isn't configured for (for example one assigned by RADIUS), and the AP for Wi-Fi built into a gateway, which IPMaze treats as a router.
 
 ## Setup
 
@@ -114,13 +125,14 @@ Every key is optional. See `config.example.json` for examples.
 | `static_hosts` | `{}` | `{"ip": {"hostname", "role", "description", "kind"}}`, for devices with an address set on the device that UniFi only sees as a client. |
 | `router_ip` | gateway of UniFi's Default network | The gateway's management address. |
 | `wan` | `{}` | `kind` (`fiber cable dsl cellular satellite wireless other`), `download_mbps`, `upload_mbps`, `carrier` (default: the ISP name UniFi reports). |
+| `include_wifi` | `true` | Wi-Fi networks, what APs broadcast, and wireless clients. `false` leaves what is already there. |
 | `max_delete_fraction` | `0.3` | |
 
 ## Limitations
 
 - **One UniFi site per run.** For several, run once per site, each with its own `site_name` and `external_source`.
 - **IPv4 only**, as IPMaze is.
-- **No Wi-Fi networks (SSIDs).** IPMaze stores a Wi-Fi together with its password, and this tool doesn't copy passwords anywhere. WiFi clients are still synced, with the `wifi` label.
+- **No Wi-Fi passwords.** See [Wi-Fi](#wi-fi).
 - **Ports change through the API.** Ports are created and deleted one by one, so a hand-edited panel layout on a synced appliance is overwritten.
 - **Interfaces are replaced, not edited.** When a host's interfaces change, they are deleted and created again, so anything attached to an interface by hand (a Wi-Fi, a hand-drawn cable) goes with it.
 
