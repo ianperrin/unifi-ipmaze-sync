@@ -461,6 +461,8 @@ class Sync:
         are created again. A build that reports no version is let through."""
         v = (self.ipm.get("/api/version") or {}).get("version") or ""
         found = re.match(r"v?(\d+)\.(\d+)", v)
+        # 3.29.0 takes a pre-shared-key type without its password; before that it is a 422
+        self.psk_alone = not found or tuple(map(int, found.groups())) >= (3, 29)
         if found and tuple(map(int, found.groups())) < (3, 15):
             raise SystemExit(f"IPMaze {v} is too old: DHCP reservations need 3.15.0 or later")
 
@@ -641,12 +643,15 @@ class Sync:
             body = {"ssid": w["ssid"], "description": about, "band": w["band"],
                     # a dry run has no id for a network it would create: stand one in, so the run can carry on
                     "network_ids": sorted(net_id.get(n) or "new:" + n for n in w["nets"])}
-            # IPMaze takes a pre-shared-key type only together with the password, which is never copied. So only
-            # Enterprise types are set; a password and type that someone adds in IPMaze are left alone.
-            if (security or "").endswith("Enterprise"):
+            enterprise = (security or "").endswith("Enterprise")
+            if enterprise:
                 body.update(security=security, password=None)
+            elif self.psk_alone:
+                # the password is never copied: leaving it out keeps one that someone added in IPMaze.
+                # An open network has none.
+                body.update(security=security) if security else body.update(security=None, password=None)
             elif cur and (cur.get("security") or "").endswith("Enterprise"):
-                body.update(security=None)
+                body.update(security=None)   # older IPMaze: WPA / WEP stays in the description only
             if not cur:
                 self.log("wifi +", w["ssid"])
                 r = self.ipm.write("POST", "/api/wifis", body)

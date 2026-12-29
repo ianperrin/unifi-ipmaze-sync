@@ -55,7 +55,8 @@ Rows **without** that `external_source` were made by a person. The sync never ch
 
 ## Wi-Fi
 
-- **Passwords are never copied.** UniFi includes them in its answer and the sync discards them. IPMaze only accepts a WPA / WEP security type together with a password, so that type is written in the description and the security field is left empty. Enterprise (802.1X) types need no password and are set. You can add a password and security type in IPMaze; later runs keep them.
+- **Passwords are never copied.** UniFi includes them in its answer and the sync discards them. The security type is set without one, so IPMaze shows the network as secured with no password recorded. You can add the password in IPMaze; later runs keep it, unless the network becomes open or Enterprise in UniFi.
+- **IPMaze before 3.29.0** only accepts a WPA / WEP type together with a password, so there it is written in the description and the security field is left empty. Enterprise (802.1X) types are set on every version.
 - **Ownership.** IPMaze's Wi-Fi records have no `external_source`, so the sync ends the description with `[unifi-sync:<id>]`. Remove that tag and the record is yours. A Wi-Fi you made yourself with the same SSID is left alone, and nothing is linked to it.
 - **Disabled SSIDs** are kept, marked `disabled`, so a password you added isn't lost. Deleting an SSID in UniFi deletes its record.
 - **Clients** are linked while connected. An offline client keeps its last Wi-Fi and AP. A client that roams moves to the new AP on the next run.
